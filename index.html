@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KERT Invoice Generator</title>
+  <meta name="theme-color" content="#1d3a8f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KERT Invoice">
+  <link rel="stylesheet" href="styles.css?v=2.0">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2.5c-.3 0-.6.2-.8.4C9.6 5 5.5 10.4 5.5 14.5a6.5 6.5 0 0 0 13 0c0-4.1-4.1-9.5-5.7-11.6a1 1 0 0 0-.8-.4z" fill="currentColor"/><path d="M9.2 14.8a2.9 2.9 0 0 0 2.6 2.7" stroke="#1d3a8f" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>KERT Invoice Generator</h1>
+        <p><span id="bizName">KERT Water Supply Delivery Services</span></p>
+      </div>
+      <span class="ver">v2.0</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ DELIVERIES ============ -->
+    <section id="tab-deliveries" class="tab active">
+      <div class="hero">
+        <div class="month-bar">
+          <button class="icon-btn" data-month-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="month-label"></h2>
+          <button class="icon-btn" data-month-step="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div id="delSummary" class="summary"></div>
+      </div>
+
+      <div class="filter-row">
+        <select id="delClientFilter" aria-label="Filter by client"></select>
+      </div>
+
+      <div id="delList"></div>
+
+      <button id="addDeliveryBtn" class="fab" aria-label="Add delivery"><svg viewBox="0 0 24 24"><path d="M3 8.5h2.2l1.6-2.6h4.4l1.6 2.6H21v10.5H3z"/><circle cx="12" cy="13.6" r="3.4"/></svg>Add delivery</button>
+    </section>
+
+    <!-- ============ INVOICES ============ -->
+    <section id="tab-invoices" class="tab">
+      <div class="hero">
+        <div class="month-bar">
+          <button class="icon-btn" data-month-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="month-label"></h2>
+          <button class="icon-btn" data-month-step="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div id="invSummary" class="summary"></div>
+      </div>
+
+      <div class="card opts">
+        <label>Invoice date
+          <input type="date" id="invDate">
+        </label>
+        <label class="check">
+          <input type="checkbox" id="invPhotos" checked>
+          Attach delivery receipt photos to the PDF
+        </label>
+      </div>
+
+      <div id="invList"></div>
+      <button id="downloadAllBtn" class="btn secondary wide" hidden>Download all invoices for this month</button>
+    </section>
+
+    <!-- ============ CLIENTS ============ -->
+    <section id="tab-clients" class="tab">
+      <div class="section-head">
+        <h2>Clients</h2>
+        <button id="addClientBtn" class="btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add client</button>
+      </div>
+      <div id="clientList"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="tab-settings" class="tab">
+      <h2>Business details</h2>
+      <p class="muted">Shown at the top and bottom of every invoice.</p>
+      <form id="settingsForm" class="card form">
+        <label>Business name <input name="businessName" required></label>
+        <label>Address line 1 <input name="address1"></label>
+        <label>Address line 2 <input name="address2"></label>
+        <label>Phone <input name="phone" inputmode="tel"></label>
+        <label>Contact person (footer) <input name="contactName"></label>
+        <label>Contact phone (footer) <input name="contactPhone" inputmode="tel"></label>
+        <div class="grid2">
+          <label>Currency symbol <input name="currency" maxlength="4"></label>
+          <label>Default price per unit <input name="defaultPrice" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        </div>
+        <label>Default description <input name="defaultDescription"></label>
+        <button class="btn" type="submit">Save settings</button>
+      </form>
+
+      <h2>Backup</h2>
+      <p class="muted">Everything (including photos) is saved only on this device's browser. Export a backup regularly, and use Import to move your data to another phone or computer.</p>
+      <div class="card stack">
+        <button id="exportBtn" class="btn secondary">Export backup (.json)</button>
+        <label class="btn secondary file-btn">Import backup
+          <input type="file" id="importInput" accept="application/json,.json" hidden>
+        </label>
+        <p id="storageInfo" class="muted small"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="deliveries" class="active"><svg viewBox="0 0 24 24"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Deliveries</button>
+    <button data-tab="invoices"><svg viewBox="0 0 24 24"><path d="M6 2.8h9l4 4v14.4H6z"/><path d="M14.5 2.8v4.5H19M9 12h7M9 15.5h7M9 8.5h3"/></svg>Invoices</button>
+    <button data-tab="clients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.6-3.3 3.1-5.2 6.2-5.2s5.6 1.9 6.2 5.2"/><path d="M16 5.6a3 3 0 0 1 0 5.8M17.6 14.6c1.9.6 3.2 2.2 3.6 4.9"/></svg>Clients</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
+
+  <!-- ============ DELIVERY DIALOG ============ -->
+  <dialog id="deliveryDialog">
+    <form id="deliveryForm" method="dialog" class="form">
+      <h2 id="deliveryDialogTitle">Add delivery</h2>
+
+      <div class="photo-pick">
+        <div id="photoPreview" class="photo-preview empty">No photo yet</div>
+        <div class="row gap">
+          <label class="btn secondary file-btn"><svg viewBox="0 0 24 24"><path d="M3 8.5h2.2l1.6-2.6h4.4l1.6 2.6H21v10.5H3z"/><circle cx="12" cy="13.6" r="3.4"/></svg>Take photo
+            <input type="file" id="photoCamera" accept="image/*" capture="environment" hidden>
+          </label>
+          <label class="btn secondary file-btn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>Gallery
+            <input type="file" id="photoGallery" accept="image/*" hidden>
+          </label>
+        </div>
+        <p id="ocrStatus" class="ocr-status" hidden></p>
+      </div>
+
+      <div><span class="field-lbl">Client — tap one</span>
+        <div id="clientChips" class="chips"></div>
+        <select name="clientId" hidden></select></div>
+      <div class="grid2">
+        <label>Date <input type="date" name="date" required></label>
+        <label>DR No. <input name="drNo" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <div class="grid2">
+        <label>Qty <input type="number" name="qty" min="1" step="1" required inputmode="numeric"></label>
+        <label>Price per unit <input type="number" name="unitPrice" min="0" step="0.01" required inputmode="decimal"></label>
+      </div>
+      <label>Description <input name="description" required></label>
+      <p class="amount-line">Amount: <strong id="deliveryAmount">0.00</strong></p>
+      <p id="drWarning" class="warn" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn danger ghost" id="deleteDeliveryBtn" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn secondary" data-close>Cancel</button>
+        <button type="submit" class="btn" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ CLIENT DIALOG ============ -->
+  <dialog id="clientDialog">
+    <form id="clientForm" method="dialog" class="form">
+      <h2 id="clientDialogTitle">Add client</h2>
+      <label>Client / company name <input name="name" required></label>
+      <label>Address <input name="address"></label>
+      <label>Price per unit <input type="number" name="unitPrice" min="0" step="0.01" inputmode="decimal"></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn danger ghost" id="deleteClientBtn" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn secondary" data-close>Cancel</button>
+        <button type="submit" class="btn" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ PHOTO VIEWER / PDF PREVIEW ============ -->
+  <dialog id="viewerDialog" class="viewer">
+    <button class="close-x" data-close aria-label="Close">✕</button>
+    <div id="viewerBody"></div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="busy" hidden><div class="spinner"></div><p id="busyText">Working…</p></div>
+
+  <!-- Off-screen stage used to render invoice pages for the PDF -->
+  <div id="pdfStage" aria-hidden="true"></div>
+
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/tesseract/tesseract.min.js"></script>
+  <script src="js/db.js?v=2.0"></script>
+  <script src="js/ocr.js?v=2.0"></script>
+  <script src="js/pdf.js?v=2.0"></script>
+  <script src="js/app.js?v=2.0"></script>
+</body>
+</html>
