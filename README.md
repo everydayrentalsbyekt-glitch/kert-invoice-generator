@@ -1,5 +1,7 @@
 # KERT Invoice Generator
 
+**Open the app:** https://everydayrentalsbyekt-glitch.github.io/kert-invoice-generator/
+
 Monthly invoice maker for **KERT Water Supply Delivery Services**. Works on phones and computers.
 
 ## How it works
